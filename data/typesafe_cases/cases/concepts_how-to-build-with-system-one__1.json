@@ -1,0 +1,16 @@
+{
+  "id": "concepts_how-to-build-with-system-one__1",
+  "source_url": "https://docs.typesafe.ai/concepts/how-to-build-with-system-one",
+  "request": {
+    "state": {
+      "ticket_message": "My flight was cancelled. Can I get a refund?",
+      "refund_policy": "Cancelled flights are eligible for a full refund."
+    },
+    "questions": {
+      "policy_supports_refund": {
+        "type": "noul",
+        "instructions": "Does the refund policy support the refund requested in the ticket?"
+      }
+    }
+  }
+}

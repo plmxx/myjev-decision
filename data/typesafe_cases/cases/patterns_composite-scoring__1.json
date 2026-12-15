@@ -1,0 +1,53 @@
+{
+  "id": "patterns_composite-scoring__1",
+  "source_url": "https://docs.typesafe.ai/patterns/composite-scoring",
+  "request": {
+    "state": "Jordan Ellis, Staff Software Engineer\n\n2019-present, Staff Engineer, Northwind Logistics\n- Tech lead for the routing platform team (5 engineers); mentor two junior developers\n- Designed the event-driven dispatch system, moving from a monolith to Kafka-based services handling 40k events per second\n- Wrote most of the Python routing services; profiled and cut p99 latency by 60%\n\n2015-2019, Software Engineer, Brightpath Health\n- Built Django APIs and data pipelines for clinical reporting\n- Moved from backend into the data team for a year, then led the migration to AWS\n\nSkills: Python, Go, PostgreSQL, Kafka, AWS, Terraform",
+    "questions": {
+      "python_depth": {
+        "type": "score",
+        "instructions": "How much depth of python experience does this candidate have, based on the supplied resume?",
+        "criteria": [
+          "No Python experience mentioned",
+          "Mentioned but no detail",
+          "Used in projects, some specifics",
+          "Primary language, multiple projects",
+          "Deep expertise: architecture, performance, libraries"
+        ]
+      },
+      "team_leadership": {
+        "type": "score",
+        "instructions": "How much experience does this candidate have managing or leading engineering teams?",
+        "criteria": [
+          "No management experience mentioned",
+          "Informal mentorship or tech lead role",
+          "Led a small team or project",
+          "Managed a team with direct reports",
+          "Managed multiple teams or an engineering org"
+        ]
+      },
+      "system_design": {
+        "type": "score",
+        "instructions": "How much experience does this candidate have designing large-scale or distributed systems?",
+        "criteria": [
+          "No architecture work mentioned",
+          "Contributed to design discussions",
+          "Designed components of a larger system",
+          "Owned architecture of a significant system",
+          "Designed systems at scale across multiple domains"
+        ]
+      },
+      "generalist": {
+        "type": "score",
+        "instructions": "How much evidence is there that this candidate picks up unfamiliar tools, roles, or domains outside their core specialty?",
+        "criteria": [
+          "Only one domain or role mentioned",
+          "Some variety but within a narrow field",
+          "Worked across a few different areas or tech stacks",
+          "Regularly moved between domains, wore many hats",
+          "Track record of ramping up in unfamiliar areas and delivering"
+        ]
+      }
+    }
+  }
+}

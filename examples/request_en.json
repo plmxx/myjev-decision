@@ -1,0 +1,9 @@
+{
+  "state": "Hi, I was charged twice for my order #4821 yesterday. I want the duplicate payment refunded today, this is the second time this has happened and I am really annoyed.",
+  "questions": {
+    "team":   {"type": "choice", "instructions": "Which team should handle this ticket?", "options": ["billing", "technical support", "account security", "shipping"]},
+    "refund": {"type": "noul",   "instructions": "Is the customer asking for a refund?"},
+    "praise": {"type": "noul",   "instructions": "Is the customer praising the product?"},
+    "anger":  {"type": "score",  "instructions": "How frustrated is the customer?", "levels": ["calm", "mildly annoyed", "frustrated", "furious"]}
+  }
+}

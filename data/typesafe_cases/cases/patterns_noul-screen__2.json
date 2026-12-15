@@ -1,0 +1,62 @@
+{
+  "id": "patterns_noul-screen__2",
+  "source_url": "https://docs.typesafe.ai/patterns/noul-screen",
+  "request": {
+    "state": {
+      "message": {
+        "from": "Dana Whitfield <dana.whitfield@example.com>",
+        "received": "2026-10-27",
+        "subject": "Order 48213 - where is it?",
+        "body": "Hi, I ordered a standing desk (order 48213) two weeks ago and the tracking hasn't updated since the 14th. I asked about this through the chat on Friday and nobody got back to me. I'm moving on the 30th and need it before then. Can you tell me where it is?"
+      },
+      "customer": {
+        "name": "Dana Whitfield",
+        "orders": [
+          {
+            "id": 48213,
+            "item": "Standing desk 140cm, oak",
+            "placed": "2026-10-11",
+            "status": "shipped",
+            "last_tracking_update": "2026-10-14"
+          }
+        ],
+        "previous_contacts": [
+          {
+            "channel": "chat",
+            "date": "2026-10-23",
+            "summary": "Asked where order 48213 is; chat ended before an agent replied"
+          }
+        ]
+      }
+    },
+    "questions": {
+      "request": {
+        "type": "choice",
+        "instructions": "What is the sender asking for?",
+        "criteria": {
+          "order_status": "Where an order is or when it will arrive",
+          "return_or_refund": "To send something back or get money back",
+          "product_question": "Information about a product before or after buying it",
+          "complaint": "Something went wrong and they want it put right"
+        }
+      },
+      "urgency": {
+        "type": "score",
+        "instructions": "How soon does the sender need an answer, counting from `message.received`?",
+        "criteria": [
+          "No deadline is mentioned",
+          "The sender wants an answer soon but gives no date",
+          "The sender names a date or event within a week"
+        ]
+      },
+      "repeat_contact": {
+        "type": "noul",
+        "instructions": "`customer.previous_contacts` includes an earlier contact about the same matter as `message`",
+        "criteria": {
+          "true": "A previous contact is about the same order or problem as the message",
+          "false": "No previous contact is about the same order or problem, or there are none"
+        }
+      }
+    }
+  }
+}

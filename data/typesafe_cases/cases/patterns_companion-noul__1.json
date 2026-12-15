@@ -1,0 +1,33 @@
+{
+  "id": "patterns_companion-noul__1",
+  "source_url": "https://docs.typesafe.ai/patterns/companion-noul",
+  "request": {
+    "state": {
+      "products": {
+        "desk_pro": "Desk Pro: an electric sit-stand desk with a 140 cm top",
+        "chair_lite": "Chair Lite: a mesh-back office chair with adjustable arms",
+        "monitor_arm": "Monitor Arm: a clamp-on arm that holds one monitor up to 32 inches"
+      },
+      "message": "My desk lamp stopped working after two weeks. The bulb is fine, it just won't switch on. Can I get a replacement?"
+    },
+    "questions": {
+      "product": {
+        "type": "choice",
+        "instructions": "Which product in `products` is `message` about?",
+        "criteria": {
+          "desk_pro": "Desk Pro: an electric sit-stand desk with a 140 cm top",
+          "chair_lite": "Chair Lite: a mesh-back office chair with adjustable arms",
+          "monitor_arm": "Monitor Arm: a clamp-on arm that holds one monitor up to 32 inches"
+        }
+      },
+      "about_our_product": {
+        "type": "noul",
+        "instructions": "`message` is about one of the products in `products`",
+        "criteria": {
+          "true": "The sender mentions, asks about, or has a problem with one of those products",
+          "false": "The message is about something else: another product, a service, or nothing we sell"
+        }
+      }
+    }
+  }
+}

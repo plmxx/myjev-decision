@@ -1,0 +1,7 @@
+{
+  "state": "我昨天在你们App上买的耳机到现在还没发货，订单号 9932，能帮我查一下吗？",
+  "questions": {
+    "team":   {"type": "choice", "instructions": "这个工单应该交给哪个团队？", "options": ["账单", "技术支持", "账户安全", "物流"]},
+    "urgent": {"type": "noul",   "instructions": "用户是否表示需要立即处理？"}
+  }
+}

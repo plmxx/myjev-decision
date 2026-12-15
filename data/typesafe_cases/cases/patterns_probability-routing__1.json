@@ -1,0 +1,18 @@
+{
+  "id": "patterns_probability-routing__1",
+  "source_url": "https://docs.typesafe.ai/patterns/probability-routing",
+  "request": {
+    "state": "What's my balance?",
+    "questions": {
+      "intent": {
+        "type": "choice",
+        "instructions": "What action is the user requesting?",
+        "criteria": {
+          "check_balance": "Check the balance of an account",
+          "approve_transfer": "Approve the pending transfer request",
+          "other": "Something else"
+        }
+      }
+    }
+  }
+}

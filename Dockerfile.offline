@@ -1,0 +1,51 @@
+# Serving image for the myjev decision model, built WITHOUT touching the network.
+#
+# Dockerfile (the default) pulls the base model and adapter from the Hub at build time. That
+# needs a reliable route to huggingface.co, which mainland build machines rarely have. This
+# variant expects the weights and every wheel to be pre-staged in the build context instead:
+#
+#   models/base/      full HF snapshot of the base model (config, tokenizer, *.safetensors)
+#   models/adapter/   PEFT adapter (adapter_config.json, adapter_model.safetensors)
+#   wheels/           wheels for everything except torch (the base image already ships it)
+#
+#   docker build -f Dockerfile.offline -t myjev-4b .
+#
+# Base image: pytorch/pytorch <torch>-cuda<cuda>-cudnn9-runtime. The upstream tag list matters:
+# 2.15.0 does not exist (the newest published runtime tag is 2.14.1), so pin one that does.
+FROM pytorch/pytorch:2.9.1-cuda12.8-cudnn9-runtime
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    HF_HUB_OFFLINE=1 \
+    HF_HUB_DISABLE_TELEMETRY=1 \
+    MYJEV_BACKEND=torch \
+    HOST=0.0.0.0 \
+    PORT=8080
+
+COPY wheels /wheels
+RUN pip install --no-index --find-links /wheels \
+        "transformers>=5.22.1" "peft>=0.21.2" "accelerate>=1.15.0" \
+        "fastapi>=0.165.0" "uvicorn>=0.55.0" "huggingface_hub>=2.4.0" && \
+    (pip install --no-index --find-links /wheels flash-linear-attention || \
+     echo "flash-linear-attention unavailable: falling back to reference kernels") && \
+    rm -rf /wheels
+
+WORKDIR /app
+COPY pyproject.toml README.md ./
+COPY src ./src
+RUN pip install --no-cache-dir --no-deps -e .
+
+COPY models/base /models/base
+COPY models/adapter /models/adapter
+
+RUN useradd -m -u 10001 app && chown -R app /app
+USER app
+ENV MODEL=/models/base \
+    ADAPTER=/models/adapter \
+    TEMPERATURE=1.411
+
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=180s \
+    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=4).status==200 else 1)"
+
+CMD ["python", "-m", "myjev.service"]

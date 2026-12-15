@@ -1,0 +1,3 @@
+{"kind": "choice", "source": "my_contracts", "state": "{\"clause\": \"任一方提前 30 日书面通知即可终止本协议\", \"问题\": \"是否存在提前终止条款\"}", "question": "根据 state 中的条款，合同是否允许任一方提前终止？", "options": ["允许", "不允许", "条款未提及"], "target": [1.0, 0.0, 0.0]}
+{"kind": "noul", "source": "my_tickets", "state": "我要求今天就把重复扣的那笔钱退回来，这已经是第二次了。", "question": "用户是否在要求退款？", "options": ["no", "yes"], "target": [0.0, 1.0]}
+{"kind": "score", "source": "my_tickets", "state": "客服态度很好，但是问题到现在还没解决，我等了一周了。", "question": "用户的不满程度如何？", "options": ["满意", "略有不满", "明显不满", "非常愤怒"], "target": [0.0, 0.1, 0.7, 0.2]}

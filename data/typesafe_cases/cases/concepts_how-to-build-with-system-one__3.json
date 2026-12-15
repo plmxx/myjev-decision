@@ -1,0 +1,28 @@
+{
+  "id": "concepts_how-to-build-with-system-one__3",
+  "source_url": "https://docs.typesafe.ai/concepts/how-to-build-with-system-one",
+  "request": {
+    "state": {
+      "message": {
+        "sender": {
+          "display_name": "Acme Payroll",
+          "email": "rewards@claim-bonus.example"
+        },
+        "subject": "Urgent: claim your employee bonus",
+        "body": "You have been selected for a $1,000 bonus. Confirm your payroll password today to receive it.",
+        "links": [
+          {
+            "text": "Claim bonus",
+            "url": "http://claim-bonus.example/acme"
+          }
+        ]
+      }
+    },
+    "questions": {
+      "is_spam": {
+        "type": "noul",
+        "instructions": "Is `message` spam?"
+      }
+    }
+  }
+}

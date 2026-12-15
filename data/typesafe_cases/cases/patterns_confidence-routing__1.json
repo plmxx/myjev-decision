@@ -1,0 +1,25 @@
+{
+  "id": "patterns_confidence-routing__1",
+  "source_url": "https://docs.typesafe.ai/patterns/confidence-routing",
+  "request": {
+    "state": {
+      "report": {
+        "title": "Notes gone?",
+        "body": "Some of my notes aren't there after the update. Not sure if I deleted them myself a while ago. Also the sync icon looks a bit different now."
+      }
+    },
+    "questions": {
+      "severity": {
+        "type": "score",
+        "instructions": "How severe is the problem described in `report`?",
+        "criteria": [
+          "Cosmetic: wording, layout, or styling only",
+          "Minor: something misbehaves, but users can still do what they wanted",
+          "Major with a workaround: a feature is broken, but there is another way to get the job done",
+          "Major with no workaround: users cannot complete a core task",
+          "Critical: data loss, a security hole, or the product is down for everyone"
+        ]
+      }
+    }
+  }
+}

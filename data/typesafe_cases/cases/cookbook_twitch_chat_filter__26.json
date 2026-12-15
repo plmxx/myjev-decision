@@ -1,0 +1,41 @@
+{
+  "id": "cookbook_twitch_chat_filter__26",
+  "source_url": "https://docs.typesafe.ai/cookbooks/twitch_chat_filter",
+  "request": {
+    "state": {
+      "stream": {
+        "title": "Elden Ring first playthrough! No spoilers please",
+        "game": "Elden Ring"
+      },
+      "message": {
+        "user": "quiet-quinn",
+        "text": "dodge rolling through that was clean"
+      }
+    },
+    "questions": {
+      "category": {
+        "type": "choice",
+        "instructions": "Which category best describes the main purpose of `message.text`?",
+        "criteria": {
+          "question": "A genuine request for information from the streamer or chat, not gameplay instructions phrased as a question or a promotional pitch",
+          "hype": "Cheering, reactions, or repeated emotes (PogChamp, LUL, GG, W, lets gooo); repetition alone does not make cheering spam",
+          "conversation": "Ordinary chatter, opinions, replies, useful shared links, or any message whose main purpose does not fit the other categories",
+          "backseat": "Unrequested gameplay advice telling the streamer what to do, including instructions phrased as a question; not a request for information",
+          "spam": "Unsolicited advertising, self-promotion, follower selling, or promotional links; not ordinary cheering, repeated emotes, or a useful link"
+        }
+      },
+      "toxic": {
+        "type": "noul",
+        "instructions": "Is this message insulting, hateful or harassing towards someone?",
+        "criteria": {
+          "true": "Insults, slurs, threats or personal attacks on the streamer or another viewer",
+          "false": "Friendly, neutral, or light banter with no target"
+        }
+      },
+      "spoiler": {
+        "type": "noul",
+        "instructions": "Does this message reveal a plot point or ending of the game being played?"
+      }
+    }
+  }
+}

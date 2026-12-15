@@ -1,0 +1,28 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+adapters/
+results/
+.venv-torch
+
+# macOS
+.DS_Store
+
+# local MLX weights
+models/
+
+# local evaluation artifacts (data/typesafe_cases is committed on purpose)
+data/*.db
+data/business/
+
+# local secrets
+.env
+.env.*
+!.env.example

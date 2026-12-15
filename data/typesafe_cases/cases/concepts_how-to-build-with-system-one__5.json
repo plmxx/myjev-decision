@@ -1,0 +1,70 @@
+{
+  "id": "concepts_how-to-build-with-system-one__5",
+  "source_url": "https://docs.typesafe.ai/concepts/how-to-build-with-system-one",
+  "request": {
+    "state": {
+      "request": {
+        "text": "What's the weather in Seattle tomorrow in Fahrenheit?",
+        "location": "Seattle, WA",
+        "date": "2026-09-03",
+        "unit": "fahrenheit"
+      },
+      "available_tools": {
+        "geocode_city": {
+          "description": "Resolve a city to latitude and longitude.",
+          "parameters": {
+            "city": "string"
+          }
+        },
+        "get_weather": {
+          "description": "Get the forecast for coordinates and a date.",
+          "parameters": {
+            "latitude": "number",
+            "longitude": "number",
+            "date": "YYYY-MM-DD",
+            "unit": [
+              "fahrenheit",
+              "celsius"
+            ]
+          }
+        }
+      },
+      "trace": {
+        "tool_calls": [
+          {
+            "id": "call_1",
+            "name": "geocode_city",
+            "arguments": {
+              "city": "Seattle, WA"
+            }
+          },
+          {
+            "id": "call_2",
+            "name": "get_weather",
+            "arguments": {
+              "latitude": 47.6062,
+              "longitude": -122.3321,
+              "date": "2026-09-03",
+              "unit": "celsius"
+            }
+          }
+        ],
+        "tool_results": [
+          {
+            "tool_call_id": "call_1",
+            "output": {
+              "latitude": 47.6062,
+              "longitude": -122.3321
+            }
+          }
+        ]
+      }
+    },
+    "questions": {
+      "tool_calls_are_correct": {
+        "type": "noul",
+        "instructions": "Is `trace.tool_calls` correct for `request` and `available_tools`?"
+      }
+    }
+  }
+}

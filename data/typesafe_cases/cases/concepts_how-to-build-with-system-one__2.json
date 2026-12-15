@@ -1,0 +1,50 @@
+{
+  "id": "concepts_how-to-build-with-system-one__2",
+  "source_url": "https://docs.typesafe.ai/concepts/how-to-build-with-system-one",
+  "request": {
+    "state": {
+      "support": {
+        "tickets": [
+          {
+            "message": "I was charged twice for order A-104."
+          },
+          {
+            "message": "How do I reset my password?"
+          }
+        ]
+      },
+      "commerce": {
+        "orders": [
+          {
+            "id": "A-104",
+            "charges": [
+              {
+                "amount_usd": 49,
+                "status": "captured"
+              },
+              {
+                "amount_usd": 49,
+                "status": "captured"
+              }
+            ]
+          }
+        ]
+      },
+      "account": {
+        "security": {
+          "password_reset": "Email a reset link to the address on file."
+        }
+      }
+    },
+    "questions": {
+      "duplicate_charge": {
+        "type": "noul",
+        "instructions": "Do `support.tickets[0].message` and `commerce.orders[0].charges` indicate a duplicate charge?"
+      },
+      "password_reset_supported": {
+        "type": "noul",
+        "instructions": "Can `account.security.password_reset` resolve the request in `support.tickets[1].message`?"
+      }
+    }
+  }
+}

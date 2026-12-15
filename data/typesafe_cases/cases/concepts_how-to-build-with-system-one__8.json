@@ -1,0 +1,34 @@
+{
+  "id": "concepts_how-to-build-with-system-one__8",
+  "source_url": "https://docs.typesafe.ai/concepts/how-to-build-with-system-one",
+  "request": {
+    "state": "How many disposable virtual cards can I make per day?",
+    "questions": {
+      "card_help_topic": {
+        "type": "choice",
+        "instructions": {
+          "question": "Which disposable virtual card topic is the user asking about?",
+          "focus": "Classify the information the user wants."
+        },
+        "criteria": {
+          "get_disposable_virtual_card": {
+            "what": "Purpose, eligibility, or setup",
+            "not_for": "Quantity, transaction, or merchant restrictions",
+            "examples": [
+              "How can I get a disposable virtual card?",
+              "What are disposable cards for?"
+            ]
+          },
+          "disposable_card_limits": {
+            "what": "Quantity, transaction, or merchant restrictions",
+            "not_for": "Purpose, eligibility, or setup",
+            "examples": [
+              "How many disposable cards can I make per day?",
+              "Where can I use a disposable card?"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

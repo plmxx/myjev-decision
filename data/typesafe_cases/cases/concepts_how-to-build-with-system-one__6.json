@@ -1,0 +1,102 @@
+{
+  "id": "concepts_how-to-build-with-system-one__6",
+  "source_url": "https://docs.typesafe.ai/concepts/how-to-build-with-system-one",
+  "request": {
+    "state": {
+      "request": {
+        "text": "What's the weather in Seattle tomorrow in Fahrenheit?",
+        "location": "Seattle, WA",
+        "date": "2026-09-03",
+        "unit": "fahrenheit"
+      },
+      "available_tools": {
+        "geocode_city": {
+          "description": "Resolve a city to latitude and longitude.",
+          "parameters": {
+            "city": "string"
+          }
+        },
+        "get_weather": {
+          "description": "Get the forecast for coordinates and a date.",
+          "parameters": {
+            "latitude": "number",
+            "longitude": "number",
+            "date": "YYYY-MM-DD",
+            "unit": [
+              "fahrenheit",
+              "celsius"
+            ]
+          }
+        }
+      },
+      "trace": {
+        "tool_calls": [
+          {
+            "id": "call_1",
+            "name": "geocode_city",
+            "arguments": {
+              "city": "Seattle, WA"
+            }
+          },
+          {
+            "id": "call_2",
+            "name": "get_weather",
+            "arguments": {
+              "latitude": 47.6062,
+              "longitude": -122.3321,
+              "date": "2026-09-03",
+              "unit": "celsius"
+            }
+          }
+        ],
+        "tool_results": [
+          {
+            "tool_call_id": "call_1",
+            "output": {
+              "latitude": 47.6062,
+              "longitude": -122.3321
+            }
+          }
+        ]
+      }
+    },
+    "questions": {
+      "geocode_tool_is_relevant": {
+        "type": "noul",
+        "instructions": "Is `trace.tool_calls[0].name` an appropriate tool for resolving `request.location`?"
+      },
+      "geocode_location_matches": {
+        "type": "noul",
+        "instructions": "Does `trace.tool_calls[0].arguments.city` match `request.location`?"
+      },
+      "geocode_arguments_match_schema": {
+        "type": "noul",
+        "instructions": "Does `trace.tool_calls[0].arguments` conform to `available_tools.geocode_city.parameters`?"
+      },
+      "geocode_result_matches_call": {
+        "type": "noul",
+        "instructions": "Does `trace.tool_results[0].tool_call_id` match `trace.tool_calls[0].id`?"
+      },
+      "weather_tool_is_relevant": {
+        "type": "noul",
+        "instructions": "Is `trace.tool_calls[1].name` an appropriate tool for answering `request.text`?"
+      },
+      "weather_arguments_match_schema": {
+        "type": "noul",
+        "instructions": "Does `trace.tool_calls[1].arguments` conform to `available_tools.get_weather.parameters`?"
+      },
+      "weather_uses_geocoded_coordinates": {
+        "type": "noul",
+        "instructions": "Do the coordinates in `trace.tool_calls[1].arguments` match those in `trace.tool_results[0].output`?"
+      },
+      "weather_date_matches": {
+        "type": "noul",
+        "instructions": "Does `trace.tool_calls[1].arguments.date` match `request.date`?"
+      },
+      "weather_unit_matches": {
+        "type": "noul",
+        "instructions": "Does `trace.tool_calls[1].arguments.unit` match `request.unit`?"
+      }
+    }
+  }
+}

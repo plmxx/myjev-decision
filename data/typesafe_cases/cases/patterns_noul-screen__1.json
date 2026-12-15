@@ -1,0 +1,23 @@
+{
+  "id": "patterns_noul-screen__1",
+  "source_url": "https://docs.typesafe.ai/patterns/noul-screen",
+  "request": {
+    "state": {
+      "message": {
+        "from": "Tom Reilly <tom.reilly@example.com>",
+        "subject": "Re: Order 47710 delivered",
+        "body": "Just so you know, the desk arrived with one of the cross-bar screws missing. I had a spare so it's built now. Might be worth checking the packing on that line."
+      }
+    },
+    "questions": {
+      "expects_reply": {
+        "type": "noul",
+        "instructions": "The sender of `message` is waiting for a reply",
+        "criteria": {
+          "true": "The message asks us something or raises something that needs an answer",
+          "false": "Nothing to answer: an automated notification, receipt, newsletter, or marketing email, or a note from a person that needs no reply"
+        }
+      }
+    }
+  }
+}
