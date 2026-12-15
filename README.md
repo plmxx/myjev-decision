@@ -133,4 +133,4 @@ one forward pass out, calibrated probability per option, no generated text.
 
 Findings: data beats model size (a trained 2B beat zero-shot 4B on every set), base and instruct bases are
 equivalent after training, and temperature calibration is still a compromise for adversarial NLI.
-Weights are **research-only** because ANLI is non-commercial; code is under the license in [LICENSE](LICENSE).
+Weights are **research-only** because ANLI is non-commercial; code is under the license in [LICENSE](LICENSE), and [NOTICE](NOTICE) spells out which licence covers which part.

@@ -1,0 +1,57 @@
+# Notices
+
+This repository mixes our own code with training data and evaluation material from third parties.
+The MIT licence in [LICENSE](LICENSE) covers **the code only**. It does not relicense any dataset,
+model or other third-party material, which stays under the terms set by its authors.
+
+## Code
+
+`src/`, `tests/`, `scripts/`, `examples/`, the Dockerfiles, and the documentation we wrote are
+released under the MIT licence (see [LICENSE](LICENSE)). Copyright (c) 2026 Zhang Lei.
+
+## Base model
+
+The published adapter targets [Qwen/Qwen3.5-4B-Base](https://huggingface.co/Qwen/Qwen3.5-4B-Base)
+and is distributed under the terms of that model. The adapter weights themselves are released as
+**research use only**, because part of the training data is licensed for non-commercial use only
+(see the table below). To build a commercial variant, retrain with `--commercial`, which excludes
+the non-commercial datasets; that does not change the licence of the base model.
+
+## Training data
+
+Training used these public datasets, each under its own licence:
+
+| Dataset | Rows | Licence |
+|---|---|---|
+| ZefanCai/Open-Jev | ~15,400 | CC0-1.0 (some upstream descriptions unverified) |
+| PolyAI/banking77 | 3,000 | CC-BY-4.0 |
+| clinc/clinc_oos | 3,000 | CC-BY-3.0 |
+| facebook/anli | 3,000 | **CC-BY-NC-4.0 (non-commercial)** |
+| alisawuffles/WANLI | 8,000 | CC-BY-4.0 |
+| tasksource/defeasible-nli | 4,000 | Apache-2.0 |
+| tals/vitaminc | 6,000 | CC-BY-SA-3.0 |
+| nvidia/Aegis-AI-Content-Safety-Dataset-2.0 | 3,000 | CC-BY-4.0 |
+| nvidia/HelpSteer2 | 3,000 | CC-BY-4.0 |
+| clue/clue (cmnli, afqmc) | 10,000 | not stated by the publisher |
+
+The datasets are **not** redistributed here. The loaders in `src/myjev/sources.py` download them
+from their original publishers at run time, so the terms travel with the source.
+
+## Evaluation cases in `data/typesafe_cases/`
+
+The 74 case files (245 questions) are the runnable examples published in the
+[TypeSafe documentation](https://docs.typesafe.ai), turned into one JSON file per example.
+Each file records its `source_url`. They are included as test inputs for a like-for-like comparison,
+not as a redistribution of TypeSafe's product.
+
+What is **not** included: TypeSafe's answers to these cases, cached copies of their API output, and
+the source of their cookbooks. The agreement figures in `docs/typesafe_live_comparison.md` were
+measured against their live API on 2026-12-08; to check them, run
+`scripts/compare_typesafe_cases.py` with your own credentials.
+
+This repository is independent work. It is not affiliated with, endorsed by, or sponsored by
+TypeSafe AI. If you hold rights to material here and want it changed or removed, open an issue.
+
+## Fonts and images
+
+None are included.
