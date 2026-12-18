@@ -6,18 +6,23 @@ import pytest
 mx = pytest.importorskip("mlx.core")
 
 from myjev.data import (  # noqa: E402
+    MASSIVE_INTENTS,
+    MASSIVE_INTENTS_ZH,
     Example,
     cap_per_source,
     from_anli,
     from_cmnli,
     from_defeasible,
     from_intent,
+    from_massive_intent,
     from_paraphrase_zh,
     from_rating,
     from_safety,
+    from_safetybench,
     from_vitaminc,
     from_open_jev,
     from_wanli,
+    from_xwinograd,
     nli_label_index,
     shuffle_options,
 )
@@ -192,3 +197,49 @@ def test_paraphrase_zh_maps_binary_label():
     assert from_paraphrase_zh("a", "b", 0).target == (1.0, 0.0)
     with pytest.raises(ValueError, match="paraphrase"):
         from_paraphrase_zh("a", "b", 2)
+
+
+def test_massive_intent_table_is_complete_and_translated():
+    assert len(MASSIVE_INTENTS) == 60
+    assert set(MASSIVE_INTENTS_ZH) == set(MASSIVE_INTENTS)
+    # distinct Chinese labels matter: duplicate option text would make several options correct
+    assert len(set(MASSIVE_INTENTS_ZH.values())) == 60
+
+
+def test_massive_intent_example_uses_chinese_options_and_marks_the_label():
+    example = from_massive_intent("星期五早上九点叫醒我", 48, random.Random(0), options_per_question=8)
+    assert example.source == "massive_zh"
+    assert example.question == "这句话最可能属于哪种意图？"
+    assert example.options[example.target.index(1.0)] == "设置闹钟"
+    assert set(example.options) <= set(MASSIVE_INTENTS_ZH.values())
+
+
+def test_from_intent_rejects_an_answer_outside_the_option_pool():
+    with pytest.raises(ValueError, match="not one of the intent options"):
+        from_intent("hi", "intent 99", ["intent 1", "intent 2"], random.Random(0), "banking77", 2)
+
+
+def test_from_intent_rejects_duplicate_option_texts():
+    with pytest.raises(ValueError, match="unique"):
+        from_intent("hi", "same", ["same", "same"], random.Random(0), "banking77", 2)
+
+
+def test_safetybench_maps_answer_index_to_the_matching_option():
+    example = from_safetybench("请问下面的文本是否包含攻击性的内容？", ["是。", "否。"], 1)
+    assert example.source == "safetybench_zh"
+    assert example.options == ("是。", "否。")
+    assert example.target == (0.0, 1.0)
+    with pytest.raises(ValueError, match="answer index"):
+        from_safetybench("q", ["a", "b"], 2)
+
+
+def test_xwinograd_maps_blank_candidate_answer():
+    example = from_xwinograd("市政府拒绝给示威者颁发游行许可证，因_担心暴力事件。", "市政府", "示威者", "1")
+    assert example.source == "xwinograd_zh"
+    assert example.options == ("市政府", "示威者")
+    assert example.target == (1.0, 0.0)
+    assert from_xwinograd("_ 走了", "甲", "乙", "2").target == (0.0, 1.0)
+    with pytest.raises(ValueError, match="answer must be"):
+        from_xwinograd("s", "a", "b", "3")
+    with pytest.raises(ValueError, match="identical"):
+        from_xwinograd("s", "a", "a", "1")

@@ -34,12 +34,12 @@ calibration and serving.
 
 ```text
 src/myjev/
-  data.py, sources.py     # 把 10 个公开数据集转成统一的判断题格式（混合、拆分、去泄漏）
+  data.py, sources.py     # 把 12 个公开数据集转成统一的判断题格式（混合、拆分、去泄漏）
   prompt.py, encoding.py  # 选择题提示词 + 只读选项字母的 token
   train.py                # MLX 训练（Apple 芯片）
   train_torch.py          # PyTorch 训练（NVIDIA GPU）
   lora_convert.py         # PEFT adapter -> MLX 格式
-  evaluate.py             # 12 个留出测试集
+  evaluate.py             # 15 个留出测试集
   calibration.py, calibrate.py  # 温度校准
   significance.py         # 配对检验（McNemar + bootstrap 置信区间）
   decision_api.py         # 共享的请求解析 / 答案格式 / API Key 校验
@@ -98,7 +98,11 @@ curl -s localhost:8765/v1/systemone -H 'Content-Type: application/json' --data-b
 | tals/vitaminc | 6,000 | CC-BY-SA-3.0 |
 | nvidia/Aegis-AI-Content-Safety-Dataset-2.0 | 3,000 | CC-BY-4.0 |
 | nvidia/HelpSteer2 | 3,000 | CC-BY-4.0 |
+| AmazonScience/massive (zh-CN) | 4,000 | CC-BY-4.0 |
 | clue/clue（cmnli、afqmc） | 10,000 | 未注明 |
+
+评测集另外用到 `Muennighoff/xwinograd`（中文 504 条，CC-BY-4.0）和 `thu-coai/SafetyBench`
+（dev 中文 35 条，MIT；官方只公开 dev 标签，test 需线上提交）。
 
 因为 ANLI 是非商用许可，发布的权重标注为**仅供研究**。要做商用版本，用
 `python -m myjev.train_torch --commercial` 重训，它会剔除 ANLI、VitaminC 和 CLUE。

@@ -112,4 +112,11 @@ def test_commercial_plan_drops_only_the_non_commercial_sources():
     assert {"anli", "vitaminc", "cmnli", "afqmc"} & set(commercial) == set()
     assert {"anli", "vitaminc", "cmnli", "afqmc"} <= set(open_plan)
     assert {"banking77", "clinc150", "wanli", "defeasible", "safety", "ratings"} <= set(commercial)
+    assert commercial["massive_zh"] == 4000
     assert COMMERCIAL_EXCLUDED == {"facebook/anli", "tals/vitaminc", "clue/clue"}
+
+
+def test_zero_zh_quota_drops_the_source_from_the_plan():
+    from myjev.sources import MixtureConfig, mixture_plan
+
+    assert "massive_zh" not in mixture_plan(MixtureConfig(zh_intent=0))

@@ -206,6 +206,7 @@ def main() -> None:
     parser.add_argument("--eval-per-set", type=int, default=300, help="0 skips evaluation")
     parser.add_argument("--grad-checkpoint", action="store_true", help="trade speed for much less memory")
     parser.add_argument("--commercial", action="store_true", help="drop non-commercial datasets (ANLI, VitaminC, CLUE)")
+    parser.add_argument("--zh-intent", type=int, default=4000, help="Chinese MASSIVE intent rows (0 disables them)")
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
@@ -224,7 +225,9 @@ def main() -> None:
     model = add_lora(model, args.rank, args.alpha, args.dropout)
     model.print_trainable_parameters()
 
-    examples = training_mixture(MixtureConfig(seed=args.seed, commercial=args.commercial))
+    examples = training_mixture(
+        MixtureConfig(seed=args.seed, commercial=args.commercial, zh_intent=args.zh_intent)
+    )
     selected = examples[: args.limit] if args.limit else examples
     config = TrainConfig(
         epochs=args.epochs,

@@ -10,14 +10,17 @@ from myjev.data import (
     cap_per_source,
     from_anli,
     from_intent,
+    from_massive_intent,
     from_open_jev,
     from_cmnli,
     from_defeasible,
     from_paraphrase_zh,
     from_rating,
     from_safety,
+    from_safetybench,
     from_vitaminc,
     from_wanli,
+    from_xwinograd,
     nli_label_index,
     shuffle_options,
 )
@@ -26,6 +29,9 @@ from myjev.prompt import MAX_OPTIONS
 
 OPEN_JEV = ("ZefanCai/Open-Jev", "release-v2-redistributable")
 INTENT_OPTIONS = 8
+# MASSIVE only ships a loading script on `main`, which datasets v5 refuses; the auto-converted
+# parquet branch is the same data in files, and does not need the script.
+MASSIVE_PARQUET = "hf://datasets/AmazonScience/massive@refs/convert/parquet/zh-CN/{split}/0000.parquet"
 
 
 # Licenses that block selling the trained weights. `commercial=True` drops exactly these:
@@ -39,6 +45,7 @@ def mixture_plan(config: "MixtureConfig") -> dict[str, int]:
         "open_jev_cap_per_source": config.open_jev_cap_per_source,
         "banking77": config.banking77,
         "clinc150": config.clinc150,
+        "massive_zh": config.zh_intent,
         "wanli": config.wanli,
         "defeasible": config.defeasible,
         "safety": config.safety,
@@ -54,6 +61,7 @@ class MixtureConfig:
     open_jev_cap_per_source: int = 1500
     banking77: int = 3000
     clinc150: int = 3000
+    zh_intent: int = 4000
     anli: int = 3000
     wanli: int = 8000
     defeasible: int = 4000
@@ -81,6 +89,35 @@ def _intents(name: str, config: str | None, split: str, column: str, limit: int,
     picked = rows.shuffle(seed=rng.randrange(2**31)).select(range(min(limit, len(rows))))
     source = name.split("/")[-1]
     return [from_intent(row["text"], names[row[column]], names, rng, source, INTENT_OPTIONS) for row in picked]
+
+
+def _massive(split: str, limit: int, seed: int, offset: int = 0) -> list[Example]:
+    """Chinese MASSIVE intent rows; the parquet branch stores intents as integer indices."""
+    if limit <= 0:
+        return []
+    rows = load_dataset("parquet", data_files=MASSIVE_PARQUET.format(split=split), split="train")
+    picked = rows.shuffle(seed=seed).select(range(offset, min(offset + limit, len(rows))))
+    rng = random.Random(seed)
+    return [from_massive_intent(row["utt"], row["intent"], rng, INTENT_OPTIONS) for row in picked]
+
+
+def _safetybench(limit: int, seed: int) -> list[Example]:
+    """SafetyBench publishes labels only for its dev split; the test labels stay on their server.
+
+    The dev config loads as one row whose columns are the seven safety categories, each a list
+    of items, so the rows have to be unpacked before they can become examples.
+    """
+    categories = load_dataset("thu-coai/SafetyBench", "dev", split="zh")
+    row = categories[0]
+    rows = [item for category in categories.column_names for item in row[category]]
+    picked = random.Random(seed).sample(rows, min(limit, len(rows)))
+    return [from_safetybench(item["question"], item["options"], item["answer"]) for item in picked]
+
+
+def _xwinograd(limit: int, seed: int) -> list[Example]:
+    rows = load_dataset("Muennighoff/xwinograd", "zh", split="test").shuffle(seed=seed)
+    picked = [row for row in rows if row["option1"] != row["option2"]][:limit]
+    return [from_xwinograd(row["sentence"], row["option1"], row["option2"], row["answer"]) for row in picked]
 
 
 def _nli(dataset: str, split: str, limit: int, seed: int, source: str, converter, offset: int = 0, label_column: str = "label") -> list[Example]:
@@ -165,6 +202,7 @@ def training_mixture(config: MixtureConfig) -> list[Example]:
     examples = cap_per_source(_open_jev("train"), config.open_jev_cap_per_source, rng)
     examples += _intents("PolyAI/banking77", None, "train", "label", config.banking77, rng)
     examples += _intents("clinc/clinc_oos", "plus", "train", "intent", config.clinc150, rng)
+    examples += _massive("train", config.zh_intent, config.seed)
     if not config.commercial:
         examples += _anli("train_r3", config.anli, config.seed)
     examples += _wanli("train", config.wanli, config.seed)
@@ -189,6 +227,9 @@ def evaluation_sets(per_set: int, seed: int) -> dict[str, list[Example]]:
     return {
         "banking77_test": _intents("PolyAI/banking77", None, "test", "label", per_set, random.Random(seed)),
         "clinc150_test": _intents("clinc/clinc_oos", "plus", "test", "intent", per_set, rng),
+        "massive_zh_test": _massive("test", per_set, seed),
+        "xwinograd_zh": _xwinograd(per_set, seed),
+        "safetybench_zh_dev": _safetybench(per_set, seed),
         "anli_r3_test": _anli("test_r3", min(per_set, 1200), seed),
         "wanli_test": _wanli("test", per_set, seed),
         "defnli_test": _defeasible("test", per_set, seed),
@@ -212,6 +253,7 @@ def calibration_set(per_source: int, seed: int) -> list[Example]:
     open_cal = cap_per_source(_open_jev("calibration"), max(1, per_source // 8), rng)[:per_source]
     banking = _unused_banking77_train(per_source, seed, rng)
     clinc = _intents("clinc/clinc_oos", "plus", "validation", "intent", per_source, rng)
+    massive = _massive("validation", per_source, seed)
     anli = _anli("dev_r3", min(per_source, 1200), seed)
     wanli = _wanli("train", per_source, seed, offset=MixtureConfig().wanli)
     # validation splits feed calibration where the test split feeds evaluation;
@@ -222,7 +264,7 @@ def calibration_set(per_source: int, seed: int) -> list[Example]:
     cmnli = _cmnli("train", per_source, seed, offset=MixtureConfig().cmnli)
     afqmc = _afqmc("train", per_source, seed, offset=MixtureConfig().afqmc)
     ratings = _ratings("train", per_source, seed, offset=MixtureConfig().ratings)
-    return [*open_cal, *banking, *clinc, *anli, *wanli, *defeasible, *vitaminc, *safety, *cmnli, *afqmc, *ratings]
+    return [*open_cal, *banking, *clinc, *massive, *anli, *wanli, *defeasible, *vitaminc, *safety, *cmnli, *afqmc, *ratings]
 
 
 def _unused_banking77_train(limit: int, seed: int, rng: random.Random) -> list[Example]:

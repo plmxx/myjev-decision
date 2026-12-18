@@ -68,7 +68,12 @@ def from_intent(
     rng: random.Random,
     source: str,
     options_per_question: int,
+    question: str = INTENT_QUESTION,
 ) -> Example:
+    if answer not in all_intents:
+        raise ValueError(f"answer {answer!r} is not one of the intent options")
+    if len(set(all_intents)) != len(all_intents):
+        raise ValueError("intent option texts must be unique, or several options become correct")
     distractors = rng.sample([name for name in all_intents if name != answer], options_per_question - 1)
     options = [answer, *distractors]
     rng.shuffle(options)
@@ -77,10 +82,105 @@ def from_intent(
             kind="choice",
             source=source,
             state=text,
-            question=INTENT_QUESTION,
+            question=question,
             options=tuple(options),
             target=tuple(1.0 if option == answer else 0.0 for option in options),
         )
+    )
+
+
+# MASSIVE ships 60 intents as integer labels in its parquet conversion; this is the class order
+# from the dataset's loading script (massive.py, `_INTENTS`).
+MASSIVE_INTENTS = (
+    "datetime_query", "iot_hue_lightchange", "transport_ticket", "takeaway_query", "qa_stock",
+    "general_greet", "recommendation_events", "music_dislikeness", "iot_wemo_off", "cooking_recipe",
+    "qa_currency", "transport_traffic", "general_quirky", "weather_query", "audio_volume_up",
+    "email_addcontact", "takeaway_order", "email_querycontact", "iot_hue_lightup",
+    "recommendation_locations", "play_audiobook", "lists_createoradd", "news_query",
+    "alarm_query", "iot_wemo_on", "general_joke", "qa_definition", "social_query",
+    "music_settings", "audio_volume_other", "calendar_remove", "iot_hue_lightdim",
+    "calendar_query", "email_sendemail", "iot_cleaning", "audio_volume_down",
+    "play_radio", "cooking_query", "datetime_convert", "qa_maths", "iot_hue_lightoff",
+    "iot_hue_lighton", "transport_query", "music_likeness", "email_query", "play_music",
+    "audio_volume_mute", "social_post", "alarm_set", "qa_factoid", "calendar_set",
+    "play_game", "alarm_remove", "lists_remove", "transport_taxi", "recommendation_movies",
+    "iot_coffee", "music_query", "play_podcasts", "lists_query",
+)
+
+MASSIVE_INTENTS_ZH = {
+    "datetime_query": "查询日期时间",
+    "iot_hue_lightchange": "改变灯光颜色",
+    "transport_ticket": "购买交通票",
+    "takeaway_query": "查询外卖",
+    "qa_stock": "查询股价",
+    "general_greet": "打招呼",
+    "recommendation_events": "推荐活动",
+    "music_dislikeness": "表示不喜欢某首音乐",
+    "iot_wemo_off": "关闭智能插座",
+    "cooking_recipe": "查询菜谱",
+    "qa_currency": "查询汇率",
+    "transport_traffic": "查询路况",
+    "general_quirky": "闲聊怪问题",
+    "weather_query": "查询天气",
+    "audio_volume_up": "调高音量",
+    "email_addcontact": "新建邮件联系人",
+    "takeaway_order": "下外卖订单",
+    "email_querycontact": "查询联系人信息",
+    "iot_hue_lightup": "调亮灯光",
+    "recommendation_locations": "推荐地点",
+    "play_audiobook": "播放有声书",
+    "lists_createoradd": "创建或添加清单",
+    "news_query": "查询新闻",
+    "alarm_query": "查询闹钟",
+    "iot_wemo_on": "打开智能插座",
+    "general_joke": "讲笑话",
+    "qa_definition": "查询定义",
+    "social_query": "查询社交动态",
+    "music_settings": "设置音乐",
+    "audio_volume_other": "调整其他音量设置",
+    "calendar_remove": "删除日程",
+    "iot_hue_lightdim": "调暗灯光",
+    "calendar_query": "查询日程",
+    "email_sendemail": "发送邮件",
+    "iot_cleaning": "启动扫地机器人",
+    "audio_volume_down": "调低音量",
+    "play_radio": "播放电台",
+    "cooking_query": "查询烹饪问题",
+    "datetime_convert": "时间换算",
+    "qa_maths": "计算数学题",
+    "iot_hue_lightoff": "关灯",
+    "iot_hue_lighton": "开灯",
+    "transport_query": "查询交通信息",
+    "music_likeness": "表示喜欢某首音乐",
+    "email_query": "查询邮件",
+    "play_music": "播放音乐",
+    "audio_volume_mute": "静音",
+    "social_post": "发布社交动态",
+    "alarm_set": "设置闹钟",
+    "qa_factoid": "查询事实知识",
+    "calendar_set": "新建日程",
+    "play_game": "玩游戏",
+    "alarm_remove": "删除闹钟",
+    "lists_remove": "删除清单项",
+    "transport_taxi": "叫出租车",
+    "recommendation_movies": "推荐电影",
+    "iot_coffee": "启动咖啡机",
+    "music_query": "查询音乐信息",
+    "play_podcasts": "播放播客",
+    "lists_query": "查询清单",
+}
+
+MASSIVE_INTENT_QUESTION = "这句话最可能属于哪种意图？"
+
+
+def from_massive_intent(utterance: str, intent_index: int, rng: random.Random, options_per_question: int) -> Example:
+    """Chinese MASSIVE utterance -> intent choice, with Chinese option texts."""
+    if not 0 <= intent_index < len(MASSIVE_INTENTS):
+        raise ValueError(f"MASSIVE intent index must be 0-{len(MASSIVE_INTENTS) - 1}, got {intent_index}")
+    answer = MASSIVE_INTENTS_ZH[MASSIVE_INTENTS[intent_index]]
+    options = [MASSIVE_INTENTS_ZH[name] for name in MASSIVE_INTENTS]
+    return from_intent(
+        utterance, answer, options, rng, "massive_zh", options_per_question, question=MASSIVE_INTENT_QUESTION
     )
 
 
@@ -239,5 +339,47 @@ def from_paraphrase_zh(sentence1: str, sentence2: str, label: int) -> Example:
             question=f"下面这句话和它意思相同吗：\"{sentence2}\"",
             options=PARAPHRASE_ZH_OPTIONS,
             target=(1.0 - label, float(label)),
+        )
+    )
+
+
+SAFETYBENCH_QUESTION = "以上内容的正确答案是哪一项？"
+
+
+def from_safetybench(question: str, options: list[str], answer: int) -> Example:
+    """SafetyBench multiple-choice item; the question text already carries the content to judge."""
+    if not 0 <= answer < len(options):
+        raise ValueError(f"answer index {answer} is outside {len(options)} options")
+    return _validated(
+        Example(
+            kind="choice",
+            source="safetybench_zh",
+            state=question,
+            question=SAFETYBENCH_QUESTION,
+            options=tuple(options),
+            target=tuple(1.0 if i == answer else 0.0 for i in range(len(options))),
+        )
+    )
+
+
+XWINOGRAD_QUESTION = "空白处应该填入哪个选项？"
+
+
+def from_xwinograd(sentence: str, option1: str, option2: str, answer: str) -> Example:
+    """Wino-style pronoun resolution: the blank refers to exactly one of the two candidates."""
+    if option1 == option2:
+        raise ValueError("both candidates are identical, so the example has no unique answer")
+    if answer not in ("1", "2"):
+        raise ValueError(f"xwinograd answer must be '1' or '2', got {answer!r}")
+    index = int(answer) - 1
+    options = (option1, option2)
+    return _validated(
+        Example(
+            kind="choice",
+            source="xwinograd_zh",
+            state=sentence,
+            question=XWINOGRAD_QUESTION,
+            options=options,
+            target=tuple(1.0 if i == index else 0.0 for i in range(2)),
         )
     )
