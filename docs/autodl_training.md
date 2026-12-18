@@ -10,7 +10,7 @@
 | RTX 4090 | 24 GB | 2B / 4B，batch 16 + 梯度检查点 | ¥1.6–2.6/小时 |
 | A100-40G | 40 GB | 9B，或想跑大 batch | ¥4–6/小时 |
 
-一次 2B 全量混合（约 3 万条 + 8000 条中文意图）在 4090 上约 1–2 小时，**合计 ¥3–6**。
+一次 4B 全量混合（约 4 万条 + 8000 条中文意图）在 4090 上约 1.5–2.5 小时，**合计 ¥4–8**。
 数据下载（模型 4 GB + HF 数据集缓存）另算 10–20 分钟。
 
 ## 1. 开实例
@@ -70,11 +70,11 @@ bash scripts/run_autodl.sh
 
 | 参数 | 默认值 | 说明 |
 |------|--------|------|
-| `MODEL` | `Qwen/Qwen3.5-2B` | 换 4B：`MODEL=Qwen/Qwen3.5-4B` |
-| `TAG` | `zh2b` | 输出目录 `adapters/zh2b` |
+| `MODEL` | `Qwen/Qwen3.5-4B-Base` | 与已发布的 4B 权重同一基座 |
+| `TAG` | `zh4b` | 输出目录 `adapters/zh4b` |
 | `ZH_INTENT` | 8000 | 中文意图条数（MASSIVE train 共 11,514，可调到 11000） |
 | `EPOCHS` | 1 | |
-| `BATCH` | 16 | 4090 够用；OOM 时脚本会自动降到 8/4 |
+| `BATCH` | 8 | 4090 够用；OOM 时脚本会逐次减半（8→4→2→1），最后再试 512 token |
 
 脚本做的事：
 1. 打开学术加速、设置 HF 缓存到数据盘；
@@ -91,7 +91,7 @@ bash scripts/run_autodl.sh
 ```bash
 python - <<'PY'
 import json
-r = json.load(open("adapters/zh2b/eval.json"))
+r = json.load(open("adapters/zh4b/eval.json"))
 for name in ("massive_zh_test", "xwinograd_zh", "safetybench_zh_dev", "banking77_test", "clinc150_test"):
     print(name, r["results"][name]["accuracy"])
 PY
