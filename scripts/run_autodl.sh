@@ -20,13 +20,10 @@ GRAD_CHECKPOINT="${GRAD_CHECKPOINT:-1}"
 WORK="${WORK:-/root/autodl-tmp/myjev-decision}"
 LOG="${LOG:-/root/autodl-tmp/${TAG}.log}"
 
-# AutoDL's academic acceleration reaches huggingface.co; without it, use the mirror.
-if [ -f /etc/network_turbo ]; then
-  source /etc/network_turbo
-  export HF_ENDPOINT="${HF_ENDPOINT:-https://huggingface.co}"
-else
-  export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
-fi
+# AutoDL retired its academic accelerator, so huggingface.co is unreachable from these
+# containers; hf-mirror is the working path. An explicit HF_ENDPOINT still wins.
+if [ -f /etc/network_turbo ]; then source /etc/network_turbo; fi
+export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
 export HF_HOME="${HF_HOME:-/root/autodl-tmp/hf}"
 export HF_HUB_DISABLE_XET=1
 export PYTORCH_ALLOC_CONF=expandable_segments:True
